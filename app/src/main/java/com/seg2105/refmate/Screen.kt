@@ -1,5 +1,7 @@
 package com.seg2105.refmate
 
+import android.Manifest
+import android.os.Build
 import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
@@ -28,4 +30,11 @@ fun AppCompatActivity.confirm(question: String, onYes: () -> Unit) {
         .setPositiveButton("Yes") { _, _ -> onYes() }
         .setNegativeButton("No", null)
         .show()
+}
+
+// Newer phones ask before an app can show notifications
+fun AppCompatActivity.askForNotifications() {
+    if (Build.VERSION.SDK_INT >= 33 && !MatchAlarm.canNotify(this)) {
+        requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+    }
 }

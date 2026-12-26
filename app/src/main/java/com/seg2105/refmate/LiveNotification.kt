@@ -2,9 +2,7 @@ package com.seg2105.refmate
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
 import androidx.core.app.NotificationCompat
 
 private const val LIVE_CHANNEL_ID = "live_match"
@@ -26,13 +24,6 @@ object LiveNotification {
         channel.setSound(null, null)
         manager.createNotificationChannel(channel)
 
-        // Tapping it brings the match back
-        val open = context.packageManager.getLaunchIntentForPackage(context.packageName)
-        val openPending = PendingIntent.getActivity(
-            context, 1, open ?: Intent(),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
         val notification = NotificationCompat.Builder(context, LIVE_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_match)
             .setColor(context.getColor(R.color.pitch_green))
@@ -45,7 +36,7 @@ object LiveNotification {
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setContentIntent(openPending)
+            .setContentIntent(openAppIntent(context))
             .build()
         manager.notify(LIVE_NOTIFICATION_ID, notification)
     }

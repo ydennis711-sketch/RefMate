@@ -33,7 +33,7 @@ class MatchAdapter(
             match.phase == Phase.BEFORE -> ", not started"
             else -> ", full time"
         }
-        row.findViewById<TextView>(R.id.rowDetails).text = "${match.date}, ${match.ageGroup}$status"
+        row.findViewById<TextView>(R.id.rowDetails).text = "${whenText(match)}, ${match.ageGroup}$status"
         return row
     }
 }

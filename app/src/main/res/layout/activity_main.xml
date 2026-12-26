@@ -42,12 +42,30 @@
             android:layout_height="72dp"
             android:layout_marginTop="0dp"
             android:text="New match" />
-        <Button
-            android:id="@+id/seasonButton"
-            style="@style/QuietButton"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="Season and pay" />
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/seasonButton"
+                style="@style/QuietButton"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="5dp"
+                android:padding="4dp"
+                android:text="Season" />
+            <Button
+                android:id="@+id/settingsButton"
+                style="@style/QuietButton"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1"
+                android:layout_marginStart="5dp"
+                android:padding="4dp"
+                android:text="Settings" />
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>

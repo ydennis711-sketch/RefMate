@@ -11,8 +11,8 @@ data class AgeGroup(
 // Times and pay for London, Ontario.
 // Youth is from the Elgin Middlesex District Soccer League (centre referee).
 // Adult is from the London & Area Women's Soccer League (one referee).
-// When the league changes its fees, change the last number on each line.
-val ageGroups = listOf(
+// The ref can change these in the app, under Settings.
+val londonAgeGroups = listOf(
     AgeGroup("U8 - U9", 20, 5, 2500),
     AgeGroup("U10 - U11", 25, 5, 3000),
     AgeGroup("U12", 35, 5, 3500),

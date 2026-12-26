@@ -1,11 +1,11 @@
 package com.seg2105.refmate
 
-import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.media.AudioManager
 import android.media.ToneGenerator
-import android.os.Build
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -16,7 +16,10 @@ import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+
+private const val WARNING_MS = 2 * 60_000L
 
 class MatchActivity : AppCompatActivity() {
 
@@ -42,6 +45,8 @@ class MatchActivity : AppCompatActivity() {
 
     private var phaseStartedAt = 0L      // when this half or break started
     private var stoppageStartedAt = 0L   // 0 means no stoppage right now
+    private var soundOn = true
+    private var warningOn = true
     private var tone: ToneGenerator? = null
 
     private val handler = Handler(Looper.getMainLooper())
@@ -89,11 +94,12 @@ class MatchActivity : AppCompatActivity() {
         findViewById<Button>(R.id.playersButton).setOnClickListener {
             startActivity(Intent(this, PlayersActivity::class.java).putExtra("matchId", match.id))
         }
-
-        // Newer phones ask before an app can show notifications
-        if (savedInstanceState == null && Build.VERSION.SDK_INT >= 33 && !MatchAlarm.canNotify(this)) {
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+        findViewById<Button>(R.id.changeButton).setOnClickListener {
+            startActivity(Intent(this, NewMatchActivity::class.java).putExtra("matchId", match.id))
         }
+        findViewById<Button>(R.id.directionsButton).setOnClickListener { openDirections() }
+
+        if (savedInstanceState == null) askForNotifications()
     }
 
     // ---- Time ----
@@ -129,7 +135,14 @@ class MatchActivity : AppCompatActivity() {
 
     private fun mainButtonPressed() {
         when (match.phase) {
-            Phase.BEFORE -> startPhase(Phase.FIRST_HALF)
+            Phase.BEFORE -> {
+                // One ref, one match: the alarm and lock screen follow a single clock
+                if (db.getMatches().any { it.isLive() }) {
+                    Toast.makeText(this, "Finish the live match first", Toast.LENGTH_LONG).show()
+                } else {
+                    startPhase(Phase.FIRST_HALF)
+                }
+            }
             Phase.FIRST_HALF -> confirm("End the first half?") { startPhase(Phase.HALF_TIME) }
             Phase.HALF_TIME -> startPhase(Phase.SECOND_HALF)
             Phase.SECOND_HALF -> confirm("End the match?") { startPhase(Phase.FULL_TIME) }
@@ -144,11 +157,21 @@ class MatchActivity : AppCompatActivity() {
         match.phase = newPhase
         match.lostMs = 0L
         match.alerted = false
+        match.warned = false
         phaseStartedAt = now()
         stoppageStartedAt = 0L
         saveMatch()
         stopAlert()
         showMatch()
+    }
+
+    private fun openDirections() {
+        val map = Uri.parse("geo:0,0?q=" + Uri.encode(match.field))
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, map))
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(this, "No maps app on this phone", Toast.LENGTH_LONG).show()
+        }
     }
 
     // Only measures lost time. The match clock never stops.
@@ -202,6 +225,13 @@ class MatchActivity : AppCompatActivity() {
 
     // ---- Screen ----
 
+    // When the 2 minute warning is due in this half, or null if there isn't one
+    private fun warningAt(): Long? {
+        val playing = match.phase == Phase.FIRST_HALF || match.phase == Phase.SECOND_HALF
+        if (!warningOn || !playing || phaseLengthMs() <= WARNING_MS) return null
+        return phaseStartedAt + phaseLengthMs() - WARNING_MS
+    }
+
     private fun showMatch() {
         val phase = match.phase
         val elapsed = now() - phaseStartedAt
@@ -225,16 +255,30 @@ class MatchActivity : AppCompatActivity() {
             startAlert()
         }
 
+        val warningAt = warningAt()
+        val nearlyOver = !timeUp && warningAt != null && now() >= warningAt
+        if (nearlyOver && !match.warned) {
+            match.warned = true
+            saveMatch()
+            vibrate(Alert.WARNING)
+        }
+
+        val before = phase == Phase.BEFORE
+        findViewById<View>(R.id.beforeBox).visibility = if (before) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.directionsButton).visibility =
+            if (match.field.isEmpty()) View.GONE else View.VISIBLE
+
         when (phase) {
-            Phase.BEFORE -> show("Ready", format(0), match.ageGroup, "Start first half")
-            Phase.FIRST_HALF -> show("First half", format(elapsed), overtime(elapsed), "End first half")
+            Phase.BEFORE -> show("Ready", format(0), "${whenText(match)}\n${match.ageGroup}", "Start first half")
+            Phase.FIRST_HALF -> show("First half", format(elapsed), halfInfo(elapsed, nearlyOver), "End first half")
             Phase.HALF_TIME -> {
                 val left = phaseLengthMs() - elapsed
                 val info = if (left <= 0) "Half-time is over" else "Break time left"
                 show("Half-time", format(maxOf(left, 0L)), info, "Start second half")
             }
             // The second half carries on from the end of the first, like 45:00
-            Phase.SECOND_HALF -> show("Second half", format(halfMs + elapsed), overtime(elapsed), "End match")
+            Phase.SECOND_HALF ->
+                show("Second half", format(halfMs + elapsed), halfInfo(elapsed, nearlyOver), "End match")
             Phase.FULL_TIME -> show("Full time", format(halfMs * 2), "", "See report")
         }
     }
@@ -245,8 +289,12 @@ class MatchActivity : AppCompatActivity() {
         button.alpha = if (on) 1f else 0.4f
     }
 
-    private fun overtime(elapsed: Long): String {
-        return if (elapsed < phaseLengthMs()) "" else "Added time +${format(elapsed - phaseLengthMs())}"
+    private fun halfInfo(elapsed: Long, nearlyOver: Boolean): String {
+        return when {
+            elapsed >= phaseLengthMs() -> "Added time +${format(elapsed - phaseLengthMs())}"
+            nearlyOver -> "Less than 2 minutes left"
+            else -> ""
+        }
     }
 
     private fun show(title: String, time: String, info: String, button: String) {
@@ -265,9 +313,8 @@ class MatchActivity : AppCompatActivity() {
 
     // Vibrates and beeps so the ref notices without looking
     private fun startAlert() {
-        val pattern = longArrayOf(0, 800, 300, 800, 300, 800, 300, 800)
-        getSystemService(Vibrator::class.java)
-            ?.vibrate(VibrationEffect.createWaveform(pattern, -1))
+        vibrate(Alert.TIME_UP)
+        if (!soundOn) return
         try {
             // The alarm volume is separate from the ringer
             tone = ToneGenerator(AudioManager.STREAM_ALARM, 100)
@@ -275,6 +322,11 @@ class MatchActivity : AppCompatActivity() {
         } catch (e: RuntimeException) {
             // No sound available, the vibration still works
         }
+    }
+
+    private fun vibrate(alert: Alert) {
+        getSystemService(Vibrator::class.java)
+            ?.vibrate(VibrationEffect.createWaveform(alert.vibration, -1))
     }
 
     private fun stopAlert() {
@@ -288,12 +340,21 @@ class MatchActivity : AppCompatActivity() {
         // The screen is open again, so the alarm isn't needed
         MatchAlarm.cancel(this)
         LiveNotification.hide(this)
+        soundOn = AppSettings.soundOn(this)
+        warningOn = AppSettings.warningOn(this)
+        // The details may have just been changed
+        if (match.phase == Phase.BEFORE) db.getMatch(match.id)?.let { match = it }
         // The team lists may have just been changed
         players = db.getPlayers(match.id)
         showEvents()
         val timeUp = phaseLengthMs() > 0 && now() >= phaseStartedAt + phaseLengthMs()
         if (timeUp && !match.alerted && MatchAlarm.canNotify(this)) {
             match.alerted = true   // it already rang in the pocket
+            saveMatch()
+        }
+        val warningAt = warningAt()
+        if (warningAt != null && now() >= warningAt && !match.warned && MatchAlarm.canNotify(this)) {
+            match.warned = true   // it already buzzed in the pocket
             saveMatch()
         }
         handler.post(tick)
@@ -310,7 +371,11 @@ class MatchActivity : AppCompatActivity() {
                 Phase.HALF_TIME -> "Half-time is over"
                 else -> "Second half time is up"
             }
-            MatchAlarm.schedule(this, phaseStartedAt + phaseLengthMs(), message)
+            MatchAlarm.schedule(this, Alert.TIME_UP, phaseStartedAt + phaseLengthMs(), message)
+        }
+        val warningAt = warningAt()
+        if (warningAt != null && !match.warned && now() < warningAt) {
+            MatchAlarm.schedule(this, Alert.WARNING, warningAt, "2 minutes left in the half")
         }
     }
 

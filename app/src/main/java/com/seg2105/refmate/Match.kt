@@ -26,7 +26,9 @@ data class Match(
     var lostMs: Long = 0L,
     var alerted: Boolean = false,
     var feeCents: Int = 0,
-    var paid: Boolean = false
+    var paid: Boolean = false,
+    val kickoff: String = "",          // like 18:30, or empty when not set
+    var warned: Boolean = false        // true once the 2 minute warning was given
 ) {
     fun teamName(team: Team) = if (team == Team.HOME) home else away
 

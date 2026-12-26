@@ -20,11 +20,7 @@ class MainActivity : AppCompatActivity() {
         db = MatchDatabase(this)
 
         findViewById<Button>(R.id.newMatchButton).setOnClickListener {
-            if (matches.any { it.isLive() }) {
-                Toast.makeText(this, "Finish the live match first", Toast.LENGTH_LONG).show()
-            } else {
-                startActivity(Intent(this, NewMatchActivity::class.java))
-            }
+            startActivity(Intent(this, NewMatchActivity::class.java))
         }
 
         findViewById<ListView>(R.id.matchList).setOnItemClickListener { _, _, position, _ ->
@@ -36,6 +32,10 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.seasonButton).setOnClickListener {
             startActivity(Intent(this, SeasonActivity::class.java))
+        }
+
+        findViewById<Button>(R.id.settingsButton).setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
         }
 
         // Hold a match to delete it
@@ -57,10 +57,11 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         showMatches()
+        Reminders.scheduleAll(this)
     }
 
     private fun showMatches() {
-        matches = db.getMatches()
+        matches = sortForList(db.getMatches())
         findViewById<View>(R.id.emptyText).visibility =
             if (matches.isEmpty()) View.VISIBLE else View.GONE
         findViewById<ListView>(R.id.matchList).adapter =

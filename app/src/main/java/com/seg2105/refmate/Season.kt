@@ -1,5 +1,7 @@
 package com.seg2105.refmate
 
+import java.math.BigDecimal
+
 // Adding up a season. No Android code here, so it is easy to test.
 
 data class SeasonTotals(
@@ -28,3 +30,11 @@ fun seasonTotals(matches: List<Match>, events: List<MatchEvent>): SeasonTotals {
 
 // Money is kept in cents, because decimals like 0.1 + 0.2 don't add up exactly
 fun money(cents: Int): String = "$%d.%02d".format(cents / 100, cents % 100)
+
+// Turns 35 or 35.50 into cents. Null means it isn't a valid amount.
+fun parseMoney(text: String): Int? {
+    val clean = text.trim().removePrefix("$").replace(',', '.')
+    val amount = clean.toBigDecimalOrNull() ?: return null
+    if (amount < BigDecimal.ZERO || amount > BigDecimal(9999) || amount.scale() > 2) return null
+    return amount.movePointRight(2).toInt()
+}

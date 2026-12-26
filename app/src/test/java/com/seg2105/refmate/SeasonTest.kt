@@ -38,9 +38,19 @@ class SeasonTest {
     }
 
     @Test
+    fun moneyIsReadRight() {
+        assertEquals(3500, parseMoney("35"))
+        assertEquals(3550, parseMoney("$35.5"))
+        assertEquals(3505, parseMoney("35,05"))
+        assertNull(parseMoney(""))
+        assertNull(parseMoney("-5"))
+        assertNull(parseMoney("1.234"))
+    }
+
+    @Test
     fun everyAgeGroupHasTimesAndPay() {
-        assertTrue(ageGroups.all { it.halfMinutes in 1..60 && it.halfTimeMinutes in 1..30 })
-        assertTrue(ageGroups.all { it.payCents > 0 })
+        assertTrue(londonAgeGroups.all { it.halfMinutes in 1..60 && it.halfTimeMinutes in 1..30 })
+        assertTrue(londonAgeGroups.all { it.payCents > 0 })
     }
 
     @Test

@@ -135,6 +135,27 @@
                 android:padding="4dp"
                 android:text="🔁\nSub" />
         </LinearLayout>
+        <LinearLayout
+            android:id="@+id/beforeBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <Button
+                android:id="@+id/changeButton"
+                style="@style/QuietButton"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="12dp"
+                android:text="Change details" />
+            <Button
+                android:id="@+id/directionsButton"
+                style="@style/QuietButton"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="12dp"
+                android:text="Directions to the field" />
+        </LinearLayout>
         <Button
             android:id="@+id/stoppageButton"
             style="@style/StoppageButton"

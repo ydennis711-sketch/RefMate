@@ -6,7 +6,7 @@ import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
-class MatchDatabase(context: Context) : SQLiteOpenHelper(context, "refmate.db", null, 2) {
+class MatchDatabase(context: Context) : SQLiteOpenHelper(context, "refmate.db", null, 3) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -16,7 +16,8 @@ class MatchDatabase(context: Context) : SQLiteOpenHelper(context, "refmate.db", 
                 "half_time_minutes INTEGER NOT NULL, phase TEXT NOT NULL, " +
                 "phase_started_at INTEGER NOT NULL, stoppage_started_at INTEGER NOT NULL, " +
                 "lost_ms INTEGER NOT NULL, alerted INTEGER NOT NULL, " +
-                "fee_cents INTEGER NOT NULL DEFAULT 0, paid INTEGER NOT NULL DEFAULT 0)"
+                "fee_cents INTEGER NOT NULL DEFAULT 0, paid INTEGER NOT NULL DEFAULT 0, " +
+                "kickoff TEXT NOT NULL DEFAULT '', warned INTEGER NOT NULL DEFAULT 0)"
         )
         db.execSQL(
             "CREATE TABLE events (id INTEGER PRIMARY KEY AUTOINCREMENT, " +
@@ -41,6 +42,11 @@ class MatchDatabase(context: Context) : SQLiteOpenHelper(context, "refmate.db", 
             db.execSQL("ALTER TABLE matches ADD COLUMN fee_cents INTEGER NOT NULL DEFAULT 0")
             db.execSQL("ALTER TABLE matches ADD COLUMN paid INTEGER NOT NULL DEFAULT 0")
             createPlayers(db)
+        }
+        // Version 3 added kickoff times and the 2 minute warning
+        if (oldVersion < 3) {
+            db.execSQL("ALTER TABLE matches ADD COLUMN kickoff TEXT NOT NULL DEFAULT ''")
+            db.execSQL("ALTER TABLE matches ADD COLUMN warned INTEGER NOT NULL DEFAULT 0")
         }
     }
 
@@ -79,7 +85,9 @@ class MatchDatabase(context: Context) : SQLiteOpenHelper(context, "refmate.db", 
                         lostMs = c.long("lost_ms"),
                         alerted = c.long("alerted") == 1L,
                         feeCents = c.long("fee_cents").toInt(),
-                        paid = c.long("paid") == 1L
+                        paid = c.long("paid") == 1L,
+                        kickoff = c.text("kickoff"),
+                        warned = c.long("warned") == 1L
                     )
                 )
             }
@@ -147,6 +155,25 @@ class MatchDatabase(context: Context) : SQLiteOpenHelper(context, "refmate.db", 
         }
     }
 
+    // Adds matches from a backup and returns how many were new. All of it is saved, or none of it.
+    fun importMatches(saved: List<SavedMatch>): Int {
+        val existing = getMatches()
+        val fresh = saved.filter { item -> existing.none { Backup.isSame(it, item.match) } }
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            for (item in fresh) {
+                val id = addMatch(item.match)
+                item.events.forEach { addEvent(it.copy(matchId = id)) }
+                savePlayers(id, item.players)
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        return fresh.size
+    }
+
     fun getPlayers(matchId: Long): List<Player> {
         val players = mutableListOf<Player>()
         readableDatabase.rawQuery(
@@ -175,6 +202,8 @@ class MatchDatabase(context: Context) : SQLiteOpenHelper(context, "refmate.db", 
         values.put("alerted", if (match.alerted) 1 else 0)
         values.put("fee_cents", match.feeCents)
         values.put("paid", if (match.paid) 1 else 0)
+        values.put("kickoff", match.kickoff)
+        values.put("warned", if (match.warned) 1 else 0)
         return values
     }
 
