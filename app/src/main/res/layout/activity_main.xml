@@ -5,29 +5,59 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:gravity="center"
-    android:padding="24dp"
-    android:keepScreenOn="true">
+    android:padding="24dp">
 
     <TextView
-        android:id="@+id/timerText"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="00:00"
-        android:textSize="80sp"
+        android:layout_marginBottom="24dp"
+        android:text="New match"
+        android:textSize="32sp"
         android:textStyle="bold" />
 
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Age group" />
+
+    <Spinner
+        android:id="@+id/ageSpinner"
+        android:layout_width="match_parent"
+        android:layout_height="56dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:labelFor="@id/halfInput"
+        android:text="Minutes per half" />
+
+    <EditText
+        android:id="@+id/halfInput"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:inputType="number"
+        android:maxLength="2" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:labelFor="@id/halfTimeInput"
+        android:text="Half-time minutes" />
+
+    <EditText
+        android:id="@+id/halfTimeInput"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:inputType="number"
+        android:maxLength="2" />
+
     <Button
-        android:id="@+id/startPauseButton"
+        android:id="@+id/startMatchButton"
         android:layout_width="match_parent"
         android:layout_height="72dp"
         android:layout_marginTop="32dp"
-        android:text="Start"
-        android:textSize="22sp" />
-
-    <Button
-        android:id="@+id/resetButton"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:layout_marginTop="12dp"
-        android:text="Reset" />
+        android:text="Go to match"
+        android:textSize="20sp" />
 </LinearLayout>
