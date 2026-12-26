@@ -1,8 +1,23 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
     <style name="Base.Theme.RefMate" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorPrimary">@color/pitch_green</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">#BFEFD0</item>
+        <item name="colorOnPrimaryContainer">#00210F</item>
+        <item name="colorSecondary">@color/pitch_green</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorSecondaryContainer">#CDEBD6</item>
+        <item name="colorOnSecondaryContainer">#0B2418</item>
+        <item name="android:colorBackground">#F5FBF5</item>
+        <item name="colorSurface">#F5FBF5</item>
+        <item name="colorOnSurface">#0B1F14</item>
+        <item name="colorOnSurfaceVariant">#3B4F43</item>
+        <item name="colorSurfaceContainer">#E2F0E5</item>
+        <item name="colorSurfaceContainerHigh">#FFFFFF</item>
+        <item name="colorSurfaceContainerHighest">#D8E9DC</item>
+        <item name="colorOutline">#6B8073</item>
+        <item name="materialButtonStyle">@style/RefButton</item>
     </style>
 
     <style name="Theme.RefMate" parent="Base.Theme.RefMate" />

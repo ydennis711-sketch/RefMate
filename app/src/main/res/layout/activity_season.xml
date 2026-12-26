@@ -11,11 +11,10 @@
         android:padding="16dp">
 
         <TextView
+            style="@style/ScreenTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Season"
-            android:textSize="32sp"
-            android:textStyle="bold" />
+            android:text="Season" />
         <Spinner
             android:id="@+id/yearSpinner"
             android:layout_width="match_parent"
@@ -26,7 +25,11 @@
             android:id="@+id/totalsText"
             android:layout_marginTop="8dp"
             android:lineSpacingExtra="6dp"
-            android:textSize="20sp" />
+            android:textSize="20sp"
+            android:background="@drawable/scoreboard"
+            android:padding="20dp"
+            android:textColor="@color/white"
+            android:textStyle="bold" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

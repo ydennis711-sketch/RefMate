@@ -6,16 +6,16 @@
     android:orientation="vertical">
 
     <TextView
+        style="@style/ScreenTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="16dp"
-        android:text="My matches"
-        android:textSize="32sp"
-        android:textStyle="bold" />
+        android:paddingHorizontal="16dp"
+        android:paddingTop="16dp"
+        android:text="My matches" />
     <TextView
+        android:id="@+id/emptyText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:id="@+id/emptyText"
         android:padding="16dp"
         android:text="No matches yet. Press New match to start."
         android:textSize="18sp" />
@@ -23,19 +23,31 @@
         android:id="@+id/matchList"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1" />
-    <Button
-        android:id="@+id/seasonButton"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:divider="@null"
+        android:dividerHeight="10dp"
+        android:drawSelectorOnTop="true"
+        android:padding="16dp" />
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:layout_marginHorizontal="16dp"
-        android:text="Season and pay"
-        android:textSize="18sp" />
-    <Button
-        android:id="@+id/newMatchButton"
-        android:layout_width="match_parent"
-        android:layout_height="72dp"
-        android:layout_margin="16dp"
-        android:text="New match"
-        android:textSize="20sp" />
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="16dp">
+
+        <Button
+            android:id="@+id/newMatchButton"
+            android:layout_width="match_parent"
+            android:layout_height="72dp"
+            android:layout_marginTop="0dp"
+            android:text="New match" />
+        <Button
+            android:id="@+id/seasonButton"
+            style="@style/QuietButton"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="10dp"
+            android:text="Season and pay" />
+    </LinearLayout>
 </LinearLayout>

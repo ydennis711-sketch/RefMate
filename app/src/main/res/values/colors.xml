@@ -2,4 +2,15 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <color name="pitch_green">#00703C</color>
+    <color name="lime">#C6FF3D</color>
+    <color name="scoreboard">#0B2418</color>
+    <color name="amber">#FFC233</color>
+    <color name="time_up_red">#FF6B5E</color>
+
+    <color name="card_yellow">#FFD600</color>
+    <color name="card_red">#D50000</color>
+    <color name="sub_blue">#1559B5</color>
+    <color name="stoppage_orange">#FF8A1F</color>
 </resources>

@@ -1,7 +1,22 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
     <style name="Base.Theme.RefMate" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+        <item name="colorPrimary">@color/lime</item>
+        <item name="colorOnPrimary">#0B2418</item>
+        <item name="colorPrimaryContainer">#24502F</item>
+        <item name="colorOnPrimaryContainer">#DDFFB0</item>
+        <item name="colorSecondary">@color/lime</item>
+        <item name="colorOnSecondary">#0B2418</item>
+        <item name="colorSecondaryContainer">#24502F</item>
+        <item name="colorOnSecondaryContainer">#DDFFB0</item>
+        <item name="android:colorBackground">#06130C</item>
+        <item name="colorSurface">#06130C</item>
+        <item name="colorOnSurface">#EAF5EC</item>
+        <item name="colorOnSurfaceVariant">#B4C7BA</item>
+        <item name="colorSurfaceContainer">#14301F</item>
+        <item name="colorSurfaceContainerHigh">#183524</item>
+        <item name="colorSurfaceContainerHighest">#214430</item>
+        <item name="colorOutline">#7F968A</item>
+        <item name="materialButtonStyle">@style/RefButton</item>
     </style>
 </resources>

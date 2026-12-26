@@ -3,7 +3,6 @@ package com.seg2105.refmate
 import android.Manifest
 import android.content.Intent
 import android.content.res.ColorStateList
-import android.graphics.Color
 import android.media.AudioManager
 import android.media.ToneGenerator
 import android.os.Build
@@ -26,6 +25,8 @@ class MatchActivity : AppCompatActivity() {
     private var events = listOf<MatchEvent>()
     private var players = listOf<Player>()
 
+    private lateinit var homeText: TextView
+    private lateinit var awayText: TextView
     private lateinit var scoreText: TextView
     private lateinit var phaseText: TextView
     private lateinit var timerText: TextView
@@ -65,6 +66,8 @@ class MatchActivity : AppCompatActivity() {
         phaseStartedAt = toTimerClock(match.phaseStartedAt)
         stoppageStartedAt = toTimerClock(match.stoppageStartedAt)
 
+        homeText = findViewById(R.id.homeText)
+        awayText = findViewById(R.id.awayText)
         scoreText = findViewById(R.id.scoreText)
         phaseText = findViewById(R.id.phaseText)
         timerText = findViewById(R.id.timerText)
@@ -180,7 +183,9 @@ class MatchActivity : AppCompatActivity() {
 
     private fun showEvents() {
         events = db.getEvents(match.id)
-        scoreText.text = scoreLine(match, events)
+        homeText.text = match.home
+        awayText.text = match.away
+        scoreText.text = "${goalsFor(Team.HOME, events)} - ${goalsFor(Team.AWAY, events)}"
         eventsBox.removeAllViews()
         for (event in events.reversed()) {
             val row = layoutInflater.inflate(R.layout.row_match, eventsBox, false) as TextView
@@ -208,12 +213,12 @@ class MatchActivity : AppCompatActivity() {
         stoppageButton.text = if (stoppageStartedAt == 0L) "Stoppage" else "Play restarted"
         val stoppage = if (stoppageStartedAt == 0L) 0L else now() - stoppageStartedAt
         lostTimeText.text = "Time to add: ${format(match.lostMs + stoppage)}"
-        goalButton.isEnabled = playing
-        cardButton.isEnabled = match.isLive()
-        subButton.isEnabled = match.isLive()
+        turnOn(goalButton, playing)
+        turnOn(cardButton, match.isLive())
+        turnOn(subButton, match.isLive())
 
         val timeUp = phaseLengthMs() > 0 && elapsed >= phaseLengthMs()
-        if (timeUp) timerText.setTextColor(Color.RED) else timerText.setTextColor(normalColor)
+        if (timeUp) timerText.setTextColor(getColor(R.color.time_up_red)) else timerText.setTextColor(normalColor)
         if (timeUp && !match.alerted) {
             match.alerted = true
             saveMatch()
@@ -232,6 +237,12 @@ class MatchActivity : AppCompatActivity() {
             Phase.SECOND_HALF -> show("Second half", format(halfMs + elapsed), overtime(elapsed), "End match")
             Phase.FULL_TIME -> show("Full time", format(halfMs * 2), "", "See report")
         }
+    }
+
+    // A button that can't be used right now looks faded
+    private fun turnOn(button: Button, on: Boolean) {
+        button.isEnabled = on
+        button.alpha = if (on) 1f else 0.4f
     }
 
     private fun overtime(elapsed: Long): String {

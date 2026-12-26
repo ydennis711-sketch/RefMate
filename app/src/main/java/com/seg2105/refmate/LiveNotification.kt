@@ -34,7 +34,8 @@ object LiveNotification {
         )
 
         val notification = NotificationCompat.Builder(context, LIVE_CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setSmallIcon(R.drawable.ic_match)
+            .setColor(context.getColor(R.color.pitch_green))
             .setContentTitle(score)
             .setContentText(title)
             .setWhen(clockZero)

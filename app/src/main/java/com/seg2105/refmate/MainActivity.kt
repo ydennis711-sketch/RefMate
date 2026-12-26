@@ -3,7 +3,6 @@ package com.seg2105.refmate
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.ListView
 import android.widget.Toast
@@ -65,15 +64,6 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.emptyText).visibility =
             if (matches.isEmpty()) View.VISIBLE else View.GONE
         findViewById<ListView>(R.id.matchList).adapter =
-            ArrayAdapter(this, R.layout.row_match, matches.map { describe(it) })
-    }
-
-    private fun describe(match: Match): String {
-        val status = when {
-            match.isLive() -> "LIVE"
-            match.phase == Phase.BEFORE -> "Not started"
-            else -> "Full time"
-        }
-        return "${scoreLine(match, db.getEvents(match.id))}\n${match.date}, ${match.ageGroup}, $status"
+            MatchAdapter(this, matches, db)
     }
 }

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Every button in the app -->
+    <style name="RefButton" parent="Widget.Material3.Button">
+        <item name="cornerRadius">18dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="CardButton" parent="RefButton">
+        <item name="backgroundTint">@color/card_yellow</item>
+        <item name="android:textColor">@color/black</item>
+    </style>
+
+    <style name="SubButton" parent="RefButton">
+        <item name="backgroundTint">@color/sub_blue</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="StoppageButton" parent="RefButton">
+        <item name="backgroundTint">@color/stoppage_orange</item>
+        <item name="android:textColor">@color/black</item>
+    </style>
+
+    <style name="DeleteButton" parent="RefButton">
+        <item name="backgroundTint">@color/card_red</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <!-- For buttons that matter less -->
+    <style name="QuietButton" parent="Widget.Material3.Button.TonalButton">
+        <item name="cornerRadius">18dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textSize">17sp</item>
+    </style>
+
+    <style name="ScreenTitle">
+        <item name="android:textColor">?attr/colorPrimary</item>
+        <item name="android:textSize">34sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+</resources>

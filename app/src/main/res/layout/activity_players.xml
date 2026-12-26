@@ -11,11 +11,10 @@
         android:padding="16dp">
 
         <TextView
+            style="@style/ScreenTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Team lists"
-            android:textSize="32sp"
-            android:textStyle="bold" />
+            android:text="Team lists" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
