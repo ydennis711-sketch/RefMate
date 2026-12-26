@@ -3,61 +3,32 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:gravity="center"
-    android:padding="24dp">
+    android:orientation="vertical">
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="24dp"
-        android:text="New match"
+        android:padding="16dp"
+        android:text="My matches"
         android:textSize="32sp"
         android:textStyle="bold" />
-
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Age group" />
-
-    <Spinner
-        android:id="@+id/ageSpinner"
+        android:id="@+id/emptyText"
+        android:padding="16dp"
+        android:text="No matches yet. Press New match to start."
+        android:textSize="18sp" />
+    <ListView
+        android:id="@+id/matchList"
         android:layout_width="match_parent"
-        android:layout_height="56dp" />
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:labelFor="@id/halfInput"
-        android:text="Minutes per half" />
-
-    <EditText
-        android:id="@+id/halfInput"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:inputType="number"
-        android:maxLength="2" />
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:labelFor="@id/halfTimeInput"
-        android:text="Half-time minutes" />
-
-    <EditText
-        android:id="@+id/halfTimeInput"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:inputType="number"
-        android:maxLength="2" />
-
+        android:layout_height="0dp"
+        android:layout_weight="1" />
     <Button
-        android:id="@+id/startMatchButton"
+        android:id="@+id/newMatchButton"
         android:layout_width="match_parent"
         android:layout_height="72dp"
-        android:layout_marginTop="32dp"
-        android:text="Go to match"
+        android:layout_margin="16dp"
+        android:text="New match"
         android:textSize="20sp" />
 </LinearLayout>

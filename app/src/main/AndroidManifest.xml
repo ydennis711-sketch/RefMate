@@ -31,6 +31,13 @@
         <activity
             android:name=".MatchActivity"
             android:exported="false" />
+        <activity
+            android:name=".NewMatchActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ReportActivity"
+            android:exported="false" />
         <receiver
             android:name=".MatchAlarmReceiver"
             android:exported="false" />

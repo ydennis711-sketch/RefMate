@@ -3,75 +3,73 @@ package com.seg2105.refmate
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
-import android.widget.EditText
-import android.widget.Spinner
-import androidx.activity.enableEdgeToEdge
+import android.widget.ListView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 
+// The first screen: all saved matches
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var halfInput: EditText
-    private lateinit var halfTimeInput: EditText
-    private var lastPosition = -1
+    private lateinit var db: MatchDatabase
+    private var matches = listOf<Match>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContentView(R.layout.activity_main)
+        showScreen(R.layout.activity_main)
+        db = MatchDatabase(this)
 
-        halfInput = findViewById(R.id.halfInput)
-        halfTimeInput = findViewById(R.id.halfTimeInput)
-        lastPosition = savedInstanceState?.getInt("lastPosition") ?: -1
-
-        val spinner = findViewById<Spinner>(R.id.ageSpinner)
-        spinner.adapter = ArrayAdapter(
-            this,
-            android.R.layout.simple_spinner_dropdown_item,
-            ageGroups.map { it.name }
-        )
-
-        // Picking an age group fills in its times
-        spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                if (position == lastPosition) return
-                lastPosition = position
-                halfInput.setText(ageGroups[position].halfMinutes.toString())
-                halfTimeInput.setText(ageGroups[position].halfTimeMinutes.toString())
+        findViewById<Button>(R.id.newMatchButton).setOnClickListener {
+            if (matches.any { it.isLive() }) {
+                Toast.makeText(this, "Finish the live match first", Toast.LENGTH_LONG).show()
+            } else {
+                startActivity(Intent(this, NewMatchActivity::class.java))
             }
-
-            override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
 
-        findViewById<Button>(R.id.startMatchButton).setOnClickListener {
-            startMatch(ageGroups[spinner.selectedItemPosition].name)
+        findViewById<ListView>(R.id.matchList).setOnItemClickListener { _, _, position, _ ->
+            val match = matches[position]
+            val screen = if (match.phase == Phase.FULL_TIME) ReportActivity::class.java
+                else MatchActivity::class.java
+            startActivity(Intent(this, screen).putExtra("matchId", match.id))
+        }
+
+        // Hold a match to delete it
+        findViewById<ListView>(R.id.matchList).setOnItemLongClickListener { _, _, position, _ ->
+            val match = matches[position]
+            if (match.isLive()) {
+                Toast.makeText(this, "End the match before deleting it", Toast.LENGTH_LONG).show()
+            } else {
+                confirm("Delete ${match.home} v ${match.away}? This can't be undone.") {
+                    db.deleteMatch(match.id)
+                    showMatches()
+                }
+            }
+            true
         }
     }
 
-    private fun startMatch(ageGroup: String) {
-        val half = halfInput.text.toString().toIntOrNull()
-        val halfTime = halfTimeInput.text.toString().toIntOrNull()
-
-        if (half == null || half !in 1..60) {
-            halfInput.error = "Enter 1 to 60"
-            return
-        }
-        if (halfTime == null || halfTime !in 1..30) {
-            halfTimeInput.error = "Enter 1 to 30"
-            return
-        }
-
-        val intent = Intent(this, MatchActivity::class.java)
-        intent.putExtra("ageGroup", ageGroup)
-        intent.putExtra("halfMinutes", half)
-        intent.putExtra("halfTimeMinutes", halfTime)
-        startActivity(intent)
+    // Runs every time this screen comes back, so the list is always up to date
+    override fun onResume() {
+        super.onResume()
+        showMatches()
     }
 
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        outState.putInt("lastPosition", lastPosition)
+    private fun showMatches() {
+        matches = db.getMatches()
+        findViewById<View>(R.id.emptyText).visibility =
+            if (matches.isEmpty()) View.VISIBLE else View.GONE
+        findViewById<ListView>(R.id.matchList).adapter =
+            ArrayAdapter(this, R.layout.row_match, matches.map { describe(it) })
+    }
+
+    private fun describe(match: Match): String {
+        val status = when {
+            match.isLive() -> "LIVE"
+            match.phase == Phase.BEFORE -> "Not started"
+            else -> "Full time"
+        }
+        return "${scoreLine(match, db.getEvents(match.id))}\n${match.date}, ${match.ageGroup}, $status"
     }
 }
