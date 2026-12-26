@@ -4,11 +4,11 @@ enum class Phase { BEFORE, FIRST_HALF, HALF_TIME, SECOND_HALF, FULL_TIME }
 
 enum class Team { HOME, AWAY }
 
-enum class EventType(val label: String) {
-    GOAL("⚽ Goal"),
-    YELLOW("🟨 Yellow card"),
-    RED("🟥 Red card"),
-    SUB("🔁 Sub")
+enum class EventType(val icon: String, val title: String) {
+    GOAL("⚽", "Goal"),
+    YELLOW("🟨", "Yellow card"),
+    RED("🟥", "Red card"),
+    SUB("🔁", "Sub")
 }
 
 data class Match(
@@ -24,7 +24,9 @@ data class Match(
     var phaseStartedAt: Long = 0L,     // real date and time, so it survives a restart
     var stoppageStartedAt: Long = 0L,  // 0 means no stoppage right now
     var lostMs: Long = 0L,
-    var alerted: Boolean = false
+    var alerted: Boolean = false,
+    var feeCents: Int = 0,
+    var paid: Boolean = false
 ) {
     fun teamName(team: Team) = if (team == Team.HOME) home else away
 

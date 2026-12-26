@@ -90,6 +90,13 @@
                 android:text="Sub"
                 android:textSize="18sp" />
         </LinearLayout>
+        <Button
+            android:id="@+id/playersButton"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:layout_marginTop="12dp"
+            android:text="Team lists"
+            android:textSize="18sp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

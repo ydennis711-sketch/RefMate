@@ -8,6 +8,7 @@ import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
 import android.widget.Spinner
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import java.time.LocalDate
 
@@ -38,9 +39,11 @@ class NewMatchActivity : AppCompatActivity() {
             ageGroups.map { it.name }
         )
 
-        // Picking an age group fills in its times
+        // Picking an age group fills in its pay and times
+        val payText = findViewById<TextView>(R.id.payText)
         spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                payText.text = "Your pay: ${money(ageGroups[position].payCents)}"
                 if (position == lastPosition) return
                 lastPosition = position
                 halfInput.setText(ageGroups[position].halfMinutes.toString())
@@ -51,11 +54,11 @@ class NewMatchActivity : AppCompatActivity() {
         }
 
         findViewById<Button>(R.id.startMatchButton).setOnClickListener {
-            createMatch(ageGroups[spinner.selectedItemPosition].name)
+            createMatch(ageGroups[spinner.selectedItemPosition])
         }
     }
 
-    private fun createMatch(ageGroup: String) {
+    private fun createMatch(ageGroup: AgeGroup) {
         val home = homeInput.text.toString().trim()
         val away = awayInput.text.toString().trim()
         val half = halfInput.text.toString().toIntOrNull()
@@ -84,9 +87,10 @@ class NewMatchActivity : AppCompatActivity() {
                 away = away,
                 date = LocalDate.now().toString(),
                 field = fieldInput.text.toString().trim(),
-                ageGroup = ageGroup,
+                ageGroup = ageGroup.name,
                 halfMinutes = half,
-                halfTimeMinutes = halfTime
+                halfTimeMinutes = halfTime,
+                feeCents = ageGroup.payCents
             )
         )
         startActivity(Intent(this, MatchActivity::class.java).putExtra("matchId", id))

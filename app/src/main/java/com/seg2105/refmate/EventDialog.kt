@@ -9,12 +9,14 @@ import android.widget.Spinner
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
 
 enum class EventKind(val title: String) { GOAL("Goal"), CARD("Card"), SUB("Substitution") }
 
 // Asks for the details of a goal, card or sub, then hands back the finished event
 fun AppCompatActivity.askForEvent(
-    match: Match, kind: EventKind, minute: String, onSave: (MatchEvent) -> Unit
+    match: Match, players: List<Player>, kind: EventKind, minute: String, onSave: (MatchEvent) -> Unit
 ) {
     val view = layoutInflater.inflate(R.layout.dialog_event, null)
     val teamGroup = view.findViewById<RadioGroup>(R.id.teamGroup)
@@ -22,6 +24,7 @@ fun AppCompatActivity.askForEvent(
     val reasonSpinner = view.findViewById<Spinner>(R.id.reasonSpinner)
     val playerInput = view.findViewById<EditText>(R.id.playerInput)
     val playerOnInput = view.findViewById<EditText>(R.id.playerOnInput)
+    val playerChips = view.findViewById<ChipGroup>(R.id.playerChips)
     val errorText = view.findViewById<TextView>(R.id.errorText)
 
     view.findViewById<RadioButton>(R.id.homeRadio).text = match.home
@@ -45,6 +48,34 @@ fun AppCompatActivity.askForEvent(
     showReasons()
     cardGroup.setOnCheckedChangeListener { _, _ -> showReasons() }
 
+    // Shows the chosen team's players, so the ref can tap one instead of typing
+    fun showPlayers() {
+        val team = if (teamGroup.checkedRadioButtonId == R.id.homeRadio) Team.HOME else Team.AWAY
+        playerChips.removeAllViews()
+        for (player in players.filter { it.team == team }) {
+            val chip = Chip(this)
+            chip.text = "${player.number} ${player.name}".trim()
+            chip.setOnClickListener {
+                // For a sub, the first tap is the player off and the second is the player on
+                val pickingOn = kind == EventKind.SUB &&
+                    playerInput.text.toString().isNotEmpty() &&
+                    playerOnInput.text.toString().isEmpty()
+                if (pickingOn) {
+                    playerOnInput.setText(player.number)
+                } else {
+                    playerInput.setText(player.number)
+                    playerOnInput.setText("")
+                }
+            }
+            playerChips.addView(chip)
+        }
+    }
+    teamGroup.setOnCheckedChangeListener { _, _ ->
+        playerInput.setText("")
+        playerOnInput.setText("")
+        showPlayers()
+    }
+
     val dialog = AlertDialog.Builder(this)
         .setTitle("${kind.title}, minute $minute")
         .setView(view)
@@ -55,12 +86,13 @@ fun AppCompatActivity.askForEvent(
 
     // Set here and not above, so the box stays open when something is missing
     dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-        val player = playerInput.text.toString()
-        val playerOn = playerOnInput.text.toString()
+        val player = cleanNumber(playerInput.text.toString())
+        val playerOn = cleanNumber(playerOnInput.text.toString())
         val problem = when {
             teamGroup.checkedRadioButtonId == View.NO_ID -> "Choose a team"
             kind != EventKind.GOAL && player.isEmpty() -> "Enter the player number"
             kind == EventKind.SUB && playerOn.isEmpty() -> "Enter the player coming on"
+            kind == EventKind.SUB && playerOn == player -> "Choose two different players"
             else -> null
         }
         if (problem != null) {
@@ -88,3 +120,6 @@ fun AppCompatActivity.askForEvent(
         dialog.dismiss()
     }
 }
+
+// 07 and 7 are the same player
+private fun cleanNumber(text: String): String = text.toIntOrNull()?.toString() ?: ""

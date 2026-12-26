@@ -35,6 +35,10 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, screen).putExtra("matchId", match.id))
         }
 
+        findViewById<Button>(R.id.seasonButton).setOnClickListener {
+            startActivity(Intent(this, SeasonActivity::class.java))
+        }
+
         // Hold a match to delete it
         findViewById<ListView>(R.id.matchList).setOnItemLongClickListener { _, _, position, _ ->
             val match = matches[position]

@@ -56,6 +56,10 @@
                 android:text="Red"
                 android:textSize="18sp" />
         </RadioGroup>
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/playerChips"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
         <EditText
             android:id="@+id/playerInput"
             android:layout_width="match_parent"

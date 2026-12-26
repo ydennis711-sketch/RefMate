@@ -59,10 +59,10 @@ class MatchRulesTest {
             player = "4", playerOn = "12"
         )
         val card = event(EventType.RED, Team.HOME, "7").copy(reason = "Violent conduct")
-        val report = reportText(match, listOf(card, sub))
+        val report = reportText(match, listOf(card, sub), listOf(Player(Team.AWAY, "4", "Kim Roy")))
         assertTrue(report.startsWith("Lions 0 - 0 Eagles"))
         assertTrue(report.contains("Field: Field 3"))
-        assertTrue(report.contains("10'  🟥 Red card  Lions  #7  (Violent conduct)"))
-        assertTrue(report.contains("HT  🔁 Sub  Eagles  #4 off, #12 on"))
+        assertTrue(report.contains("10'  🟥 Red card  Lions  #7 (Violent conduct)"))
+        assertTrue(report.contains("HT  🔁 Sub  Eagles  #4 Kim Roy off, #12 on"))
     }
 }

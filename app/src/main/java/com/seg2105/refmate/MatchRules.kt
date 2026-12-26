@@ -39,18 +39,24 @@ fun isSecondYellow(event: MatchEvent, earlier: List<MatchEvent>): Boolean {
     }
 }
 
-fun eventLine(match: Match, event: MatchEvent): String {
-    val time = if (event.minute == "HT") "HT" else "${event.minute}'"
-    val start = "$time  ${event.type.label}  ${match.teamName(event.team)}"
+// Who and why: #9 Sam Lee (Dissent)
+fun eventDetails(event: MatchEvent, players: List<Player>): String {
+    val player = if (event.player.isEmpty()) "" else playerLabel(event.team, event.player, players)
     return when {
-        event.type == EventType.SUB -> "$start  #${event.player} off, #${event.playerOn} on"
-        event.player.isEmpty() -> start
-        event.reason.isEmpty() -> "$start  #${event.player}"
-        else -> "$start  #${event.player}  (${event.reason})"
+        event.type == EventType.SUB ->
+            "$player off, ${playerLabel(event.team, event.playerOn, players)} on"
+        event.reason.isEmpty() -> player
+        else -> "$player (${event.reason})"
     }
 }
 
-fun reportText(match: Match, events: List<MatchEvent>): String {
+fun eventLine(match: Match, event: MatchEvent, players: List<Player>): String {
+    val time = if (event.minute == "HT") "HT" else "${event.minute}'"
+    val start = "$time  ${event.type.icon} ${event.type.title}  ${match.teamName(event.team)}"
+    return "$start  ${eventDetails(event, players)}".trim()
+}
+
+fun reportText(match: Match, events: List<MatchEvent>, players: List<Player>): String {
     val lines = mutableListOf<String>()
     lines.add(scoreLine(match, events))
     lines.add("")
@@ -59,6 +65,6 @@ fun reportText(match: Match, events: List<MatchEvent>): String {
     lines.add("Age group: ${match.ageGroup}, 2 x ${match.halfMinutes} minutes")
     lines.add("")
     if (events.isEmpty()) lines.add("No goals, cards or subs.")
-    events.forEach { lines.add(eventLine(match, it)) }
+    events.forEach { lines.add(eventLine(match, it, players)) }
     return lines.joinToString("\n")
 }

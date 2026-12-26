@@ -6,7 +6,7 @@ import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
-class MatchDatabase(context: Context) : SQLiteOpenHelper(context, "refmate.db", null, 1) {
+class MatchDatabase(context: Context) : SQLiteOpenHelper(context, "refmate.db", null, 2) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -15,7 +15,8 @@ class MatchDatabase(context: Context) : SQLiteOpenHelper(context, "refmate.db", 
                 "age_group TEXT NOT NULL, half_minutes INTEGER NOT NULL, " +
                 "half_time_minutes INTEGER NOT NULL, phase TEXT NOT NULL, " +
                 "phase_started_at INTEGER NOT NULL, stoppage_started_at INTEGER NOT NULL, " +
-                "lost_ms INTEGER NOT NULL, alerted INTEGER NOT NULL)"
+                "lost_ms INTEGER NOT NULL, alerted INTEGER NOT NULL, " +
+                "fee_cents INTEGER NOT NULL DEFAULT 0, paid INTEGER NOT NULL DEFAULT 0)"
         )
         db.execSQL(
             "CREATE TABLE events (id INTEGER PRIMARY KEY AUTOINCREMENT, " +
@@ -23,10 +24,24 @@ class MatchDatabase(context: Context) : SQLiteOpenHelper(context, "refmate.db", 
                 "minute TEXT NOT NULL, player TEXT NOT NULL, player_on TEXT NOT NULL, " +
                 "reason TEXT NOT NULL)"
         )
+        createPlayers(db)
+    }
+
+    private fun createPlayers(db: SQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE players (id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "match_id INTEGER NOT NULL, team TEXT NOT NULL, number TEXT NOT NULL, " +
+                "name TEXT NOT NULL)"
+        )
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // Nothing yet. When a table changes, raise the version and update it here.
+        // Version 2 added pay and team lists. Matches saved before that are kept.
+        if (oldVersion < 2) {
+            db.execSQL("ALTER TABLE matches ADD COLUMN fee_cents INTEGER NOT NULL DEFAULT 0")
+            db.execSQL("ALTER TABLE matches ADD COLUMN paid INTEGER NOT NULL DEFAULT 0")
+            createPlayers(db)
+        }
     }
 
     fun addMatch(match: Match): Long = writableDatabase.insertOrThrow("matches", null, values(match))
@@ -37,6 +52,7 @@ class MatchDatabase(context: Context) : SQLiteOpenHelper(context, "refmate.db", 
 
     fun deleteMatch(id: Long) {
         writableDatabase.delete("events", "match_id = ?", arrayOf(id.toString()))
+        writableDatabase.delete("players", "match_id = ?", arrayOf(id.toString()))
         writableDatabase.delete("matches", "id = ?", arrayOf(id.toString()))
     }
 
@@ -61,7 +77,9 @@ class MatchDatabase(context: Context) : SQLiteOpenHelper(context, "refmate.db", 
                         phaseStartedAt = c.long("phase_started_at"),
                         stoppageStartedAt = c.long("stoppage_started_at"),
                         lostMs = c.long("lost_ms"),
-                        alerted = c.long("alerted") == 1L
+                        alerted = c.long("alerted") == 1L,
+                        feeCents = c.long("fee_cents").toInt(),
+                        paid = c.long("paid") == 1L
                     )
                 )
             }
@@ -109,6 +127,38 @@ class MatchDatabase(context: Context) : SQLiteOpenHelper(context, "refmate.db", 
         return events
     }
 
+    // Replaces both team lists. All of it is saved, or none of it.
+    fun savePlayers(matchId: Long, players: List<Player>) {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            db.delete("players", "match_id = ?", arrayOf(matchId.toString()))
+            for (player in players) {
+                val values = ContentValues()
+                values.put("match_id", matchId)
+                values.put("team", player.team.name)
+                values.put("number", player.number)
+                values.put("name", player.name)
+                db.insertOrThrow("players", null, values)
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    fun getPlayers(matchId: Long): List<Player> {
+        val players = mutableListOf<Player>()
+        readableDatabase.rawQuery(
+            "SELECT * FROM players WHERE match_id = ? ORDER BY id", arrayOf(matchId.toString())
+        ).use { c ->
+            while (c.moveToNext()) {
+                players.add(Player(Team.valueOf(c.text("team")), c.text("number"), c.text("name")))
+            }
+        }
+        return players
+    }
+
     private fun values(match: Match): ContentValues {
         val values = ContentValues()
         values.put("home", match.home)
@@ -123,6 +173,8 @@ class MatchDatabase(context: Context) : SQLiteOpenHelper(context, "refmate.db", 
         values.put("stoppage_started_at", match.stoppageStartedAt)
         values.put("lost_ms", match.lostMs)
         values.put("alerted", if (match.alerted) 1 else 0)
+        values.put("fee_cents", match.feeCents)
+        values.put("paid", if (match.paid) 1 else 0)
         return values
     }
 

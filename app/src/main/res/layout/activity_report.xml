@@ -24,12 +24,33 @@
             android:lineSpacingExtra="6dp"
             android:textIsSelectable="true"
             android:textSize="18sp" />
+        <TextView
+            android:id="@+id/payText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+        <CheckBox
+            android:id="@+id/paidBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="I\'ve been paid"
+            android:textSize="18sp" />
+        <Button
+            android:id="@+id/pdfButton"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:layout_marginTop="28dp"
+            android:text="Share as PDF"
+            android:textSize="18sp" />
         <Button
             android:id="@+id/shareButton"
             android:layout_width="match_parent"
             android:layout_height="64dp"
             android:layout_marginTop="12dp"
-            android:text="Share report"
+            android:text="Share as text"
             android:textSize="18sp" />
         <Button
             android:id="@+id/deleteButton"

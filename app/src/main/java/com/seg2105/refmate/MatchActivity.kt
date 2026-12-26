@@ -24,6 +24,7 @@ class MatchActivity : AppCompatActivity() {
     private lateinit var db: MatchDatabase
     private lateinit var match: Match
     private var events = listOf<MatchEvent>()
+    private var players = listOf<Player>()
 
     private lateinit var scoreText: TextView
     private lateinit var phaseText: TextView
@@ -82,7 +83,9 @@ class MatchActivity : AppCompatActivity() {
         subButton.setOnClickListener { addEvent(EventKind.SUB) }
         stoppageButton.setOnClickListener { stoppagePressed() }
         mainButton.setOnClickListener { mainButtonPressed() }
-        showEvents()
+        findViewById<Button>(R.id.playersButton).setOnClickListener {
+            startActivity(Intent(this, PlayersActivity::class.java).putExtra("matchId", match.id))
+        }
 
         // Newer phones ask before an app can show notifications
         if (savedInstanceState == null && Build.VERSION.SDK_INT >= 33 && !MatchAlarm.canNotify(this)) {
@@ -162,12 +165,12 @@ class MatchActivity : AppCompatActivity() {
     private fun addEvent(kind: EventKind) {
         // The minute is taken now, not after the ref finishes typing
         val minute = minuteLabel(match.phase, now() - phaseStartedAt, match.halfMinutes)
-        askForEvent(match, kind, minute) { event ->
+        askForEvent(match, players, kind, minute) { event ->
             val secondYellow = isSecondYellow(event, events)
             db.addEvent(event)
             showEvents()
             if (secondYellow) {
-                confirm("Second yellow for #${event.player}. Add a red card?") {
+                confirm("Second yellow for ${playerLabel(event.team, event.player, players)}. Add a red card?") {
                     db.addEvent(event.copy(type = EventType.RED, reason = "Second yellow card"))
                     showEvents()
                 }
@@ -181,9 +184,9 @@ class MatchActivity : AppCompatActivity() {
         eventsBox.removeAllViews()
         for (event in events.reversed()) {
             val row = layoutInflater.inflate(R.layout.row_match, eventsBox, false) as TextView
-            row.text = eventLine(match, event)
+            row.text = eventLine(match, event, players)
             row.setOnClickListener {
-                confirm("Delete this?\n${eventLine(match, event)}") {
+                confirm("Delete this?\n${eventLine(match, event, players)}") {
                     db.deleteEvent(event.id)
                     showEvents()
                 }
@@ -273,6 +276,10 @@ class MatchActivity : AppCompatActivity() {
         super.onResume()
         // The screen is open again, so the alarm isn't needed
         MatchAlarm.cancel(this)
+        LiveNotification.hide(this)
+        // The team lists may have just been changed
+        players = db.getPlayers(match.id)
+        showEvents()
         val timeUp = phaseLengthMs() > 0 && now() >= phaseStartedAt + phaseLengthMs()
         if (timeUp && !match.alerted && MatchAlarm.canNotify(this)) {
             match.alerted = true   // it already rang in the pocket
@@ -284,6 +291,7 @@ class MatchActivity : AppCompatActivity() {
     override fun onPause() {
         super.onPause()
         handler.removeCallbacks(tick)
+        if (match.isLive()) showOnLockScreen()
         // Phone locked or app hidden: let Android ring when the time is up
         if (phaseLengthMs() > 0 && !match.alerted) {
             val message = when (match.phase) {
@@ -292,6 +300,18 @@ class MatchActivity : AppCompatActivity() {
                 else -> "Second half time is up"
             }
             MatchAlarm.schedule(this, phaseStartedAt + phaseLengthMs(), message)
+        }
+    }
+
+    private fun showOnLockScreen() {
+        val started = toRealTime(phaseStartedAt)
+        val score = scoreLine(match, events)
+        when (match.phase) {
+            Phase.FIRST_HALF -> LiveNotification.show(this, "First half", score, started, false)
+            // The clock starts at 45:00, so its zero is one half earlier
+            Phase.SECOND_HALF ->
+                LiveNotification.show(this, "Second half", score, started - phaseLengthMs(), false)
+            else -> LiveNotification.show(this, "Half-time", score, started + phaseLengthMs(), true)
         }
     }
 
