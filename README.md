@@ -76,6 +76,6 @@ To run the tests, use `./gradlew test`, or `gradlew.bat test` on Windows.
 
 ## How it was built
 
-I came up with the idea, chose the features and tested the app on my own device. I built it with from scratch and used Claude for touch ons and advance things (like adding the maps and locations of field to it).
+I came up with the idea, chose the features from my own experience as a referee, and tested the app on my own device. I built it with Claude, an AI assistant, which wrote most of the code.
 
 Made by Dennis Boateng Yeboah, Computer Science student at the University of Ottawa.
